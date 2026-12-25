@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Your luggage{% endblock %}
+
+{% block head %}
+  <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+{% if demo_mode %}
+<a class="back" href="{{ url_for('demo_phone', passenger_id=passenger.id) }}">{{ icon("back") }}Messages</a>
+{% endif %}
+<p id="network-note" class="message warn" role="status" hidden>No network. Your code still works. Keep this page open.</p>
+<div id="live"><!-- passenger.js updates everything inside this box -->
+
+<!-- The luggage tag: the bag's half on top, the passenger's half below the tear line -->
+<section class="tag">
+  <small class="icon-line">{{ icon("stop") }}Collect your {{ 'bag' if bags|length == 1 else 'bags' }} at</small>
+  <h1>{{ passenger.stop_name }}</h1>
+  <dl class="facts">
+    <div><dt>{{ icon("seat") }}Seat</dt><dd>{{ passenger.seat }}</dd></div>
+    <div><dt>{{ icon("bus") }}Bus</dt><dd>{{ passenger.bus_number }}</dd></div>
+    <div><dt>{{ icon("bag") }}Bags</dt><dd>{{ bags|length }}</dd></div>
+  </dl>
+  {% if bags_left %}
+  <div class="tear">
+    <h2>Show this to bus staff</h2>
+    <img src="{{ qr_image }}" alt="Your QR code" width="236" height="236">
+    <span>Or tell them this code</span>
+    <strong class="otp">{{ passenger.otp[:3] }} {{ passenger.otp[3:] }}</strong>
+  </div>
+  {% elif bags %}
+  <div class="tear">
+    <h2>All your bags are collected</h2>
+    <p>Have a good day!</p>
+  </div>
+  {% endif %}
+</section>
+
+{% if bags_left %}
+<p class="tip">Take a screenshot now, in case you have no network at your stop. Share the code only with bus staff.</p>
+{% endif %}
+
+<h2>Your {{ 'bag' if bags|length == 1 else 'bags' }}</h2>
+{% for bag in bags %}
+<section class="card unload">
+  {% if bag.photo %}
+  <img src="{{ url_for('passenger_photo', link_token=passenger.link_token, bag_id=bag.id) }}" alt="Bag {{ bag.tag_number }}">
+  {% endif %}
+  <div>
+    <strong>{{ bag.tag_number }}</strong>
+    <ol class="timeline">
+      <li class="done">Loaded on the bus<small>{{ bag.tagged_at|nice_time }}</small></li>
+      {% if bag.status == 'released' %}
+      <li class="done">Released to you<small>{{ bag.released_at|nice_time }}</small></li>
+      {% else %}
+      <li>Collect at {{ passenger.stop_name }}</li>
+      {% endif %}
+    </ol>
+  </div>
+</section>
+{% else %}
+<p class="card">No bags tagged yet.</p>
+{% endfor %}
+<p class="muted">{{ passenger.operator }}, {{ passenger.route }}</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='passenger.js') }}"></script>
+{% endblock %}

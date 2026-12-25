@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Staff login{% endblock %}
+
+{% block content %}
+<div class="board">
+  <h1>Right bag, right passenger</h1>
+  <p>Every bag is checked before it is handed over.</p>
+</div>
+
+<h2>Staff login</h2>
+
+<form method="post">
+  <div class="field-box">
+    <label class="field">
+      <span>
+        <small>{{ icon("person") }}Your name</small>
+        <select name="staff_id" required>
+          {% for person in staff_list %}
+          <option value="{{ person.id }}" {{ 'selected' if request.form.staff_id == person.id|string }}>{{ person.name }}</option>
+          {% endfor %}
+        </select>
+      </span>
+    </label>
+    <label class="field">
+      <span>
+        <small>{{ icon("lock") }}4-digit PIN</small>
+        <input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+      </span>
+    </label>
+  </div>
+  <button class="main-button">Log in{{ icon("next") }}</button>
+</form>
+
+{% if demo_mode %}
+<p class="or">Presenting the demo?<br><a class="icon-link" href="{{ url_for('demo_phone') }}">{{ icon("phone") }}Open the passenger's phone</a></p>
+{% endif %}
+{% endblock %}

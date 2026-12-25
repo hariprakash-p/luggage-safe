@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Bag {{ bag.tag_number }}{% endblock %}
+
+{% block content %}
+{% if request.args.saved %}<p class="message good" role="status">Bag saved.</p>{% endif %}
+
+<h1>Bag {{ bag.tag_number }}</h1>
+<p class="muted">{{ bag.name }}, seat {{ bag.seat }}, getting down at {{ bag.stop_name }}</p>
+
+{% if bag.photo %}
+<img class="bag-photo" src="{{ url_for('staff_photo', bag_id=bag.id) }}" alt="Bag {{ bag.tag_number }}">
+{% else %}
+<p class="card">The photo was deleted.</p>
+{% endif %}
+
+{% if bag.status == 'released' %}
+<p class="message good">Released {{ bag.released_at|nice_time }}</p>
+{% endif %}
+
+<!-- Staff never get the passenger's link, QR or OTP -->
+<section class="card">
+  <div>
+    <strong class="icon-line">{{ icon("message") }}SMS sent to {{ bag.name }}</strong>
+    <small>Mobile ending {{ bag.mobile[-4:] }}. The code goes only to the passenger.</small>
+    <small>Demo: no real SMS is sent.</small>
+  </div>
+</section>
+
+<a class="main-button" href="{{ url_for('tag_bag', passenger=bag.passenger_id) }}">{{ icon("plus") }}Another bag for {{ bag.name }}</a>
+<a class="main-button light" href="{{ url_for('tag_bag') }}">{{ icon("person") }}Tag for a different passenger</a>
+{% endblock %}

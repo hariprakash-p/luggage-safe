@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Manual release{% endblock %}
+
+{% block content %}
+<h1>Manual release</h1>
+<p class="muted">Bag {{ bag.tag_number }}, seat {{ bag.seat }}, {{ bag.stop_name }}. Use this only when the passenger cannot show a code. Your name and reason are logged.</p>
+
+<form method="post">
+  <p class="ask">Let the passenger tell you the details first. Do not read them out.</p>
+  <div class="field-box">
+    <label class="field check">
+      <input type="checkbox" name="name_ok" value="yes" {{ 'checked' if request.form.name_ok }} required>
+      <span><small>{{ icon("id") }}Name matches the photo ID</small>
+        <strong>{{ bag.name }}</strong>
+        <small>Small spelling differences are fine</small></span>
+    </label>
+    <label class="field check">
+      <input type="checkbox" name="mobile_ok" value="yes" {{ 'checked' if request.form.mobile_ok }} required>
+      <span><small>{{ icon("phone") }}Passenger told me this booking mobile number</small>
+        <strong>{{ bag.mobile[:5] }} {{ bag.mobile[5:] }}</strong></span>
+    </label>
+    <label class="field">
+      <span><small>{{ icon("write") }}Reason</small>
+        <input name="reason" value="{{ request.form.reason }}" maxlength="200" placeholder="Phone battery is dead" autocomplete="off" required></span>
+    </label>
+  </div>
+  <button class="main-button">{{ icon("check") }}Release bag</button>
+  <!-- formnovalidate: this button works without the ticks and the reason -->
+  <button class="main-button danger" name="refuse" value="yes" formnovalidate>{{ icon("cross") }}Details do not match</button>
+</form>
+<p class="or"><a href="{{ url_for('verify', tag=bag.tag_number) }}">Go back</a></p>
+{% endblock %}

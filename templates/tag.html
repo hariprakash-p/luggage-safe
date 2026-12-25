@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Tag a bag{% endblock %}
+
+{% block content %}
+<h1>Tag a bag</h1>
+<p class="muted">Fix the tag to the bag, then save it here.</p>
+
+<form method="post" enctype="multipart/form-data" id="tag-form">
+  <div class="field-box">
+    <label class="field">
+      <span>
+        <small>{{ icon("person") }}Passenger</small>
+        <select name="passenger_id" required>
+          <option value="">Choose passenger</option>
+          {% for person in passengers %}
+          <option value="{{ person.id }}" {{ 'selected' if chosen_passenger == person.id|string }}>{{ person.seat }}, {{ person.name }}, {{ person.pnr }}</option>
+          {% endfor %}
+        </select>
+      </span>
+    </label>
+    <div class="field">
+      <span>
+        <label for="tag_number"><small>{{ icon("tag") }}Tag number</small></label>
+        <input id="tag_number" name="tag_number" value="{{ tag_number }}" placeholder="LS-006"
+               maxlength="6" autocapitalize="characters" autocomplete="off" required>
+      </span>
+      <button type="button" class="small-button" data-scan-into="tag_number">{{ icon("scan") }}Scan</button>
+    </div>
+  </div>
+  <div id="scanner"></div>
+  <p id="scan-message" class="hint" role="status"></p>
+
+  <label class="photo-box">
+    {{ icon("camera") }}
+    <strong>Take bag photo</strong>
+    <small>Only the bag. No people in the photo.</small>
+    <!-- capture opens the back camera on a phone -->
+    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
+           capture="environment" data-max-mb="{{ max_photo_mb }}" required>
+    <img id="preview" alt="Photo you just took" hidden>
+  </label>
+  <p id="photo-message" class="hint" role="status"></p>
+
+  <button class="main-button" id="save-button">{{ icon("check") }}Save bag</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/html5-qrcode.min.js') }}"></script>
+<script src="{{ url_for('static', filename='feedback.js') }}"></script>
+<script src="{{ url_for('static', filename='scan.js') }}"></script>
+<script src="{{ url_for('static', filename='tag.js') }}"></script>
+{% endblock %}

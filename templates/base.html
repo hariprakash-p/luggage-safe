@@ -1,0 +1,59 @@
+<!-- base.html: the frame that every page shares -->
+{% from "icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - Luggage Safe</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/BarlowCondensed-ExtraBold.woff2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'has-bottom-bar' if g.staff }}" data-result="{% block result_kind %}{% endblock %}">
+
+  <header class="top-bar">
+    <img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="32" height="32">
+    <span class="brand">Luggage Safe</span>
+    {% if g.staff %}<span class="staff-name">{{ icon("person") }}{{ g.staff.name }}</span>{% endif %}
+  </header>
+
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="message {{ category }}" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>Student concept demo. Not affiliated with redBus.</footer>
+
+  {% if g.staff %}
+  <nav class="bottom-bar" aria-label="Main">
+    <a href="{{ url_for('trip') }}" class="{{ 'active' if request.endpoint == 'trip' }}">
+      {{ icon("bus") }}
+      Trip
+    </a>
+    <a href="{{ url_for('tag_bag') }}" class="{{ 'active' if request.endpoint == 'tag_bag' }}">
+      {{ icon("tag") }}
+      Tag bag
+    </a>
+    <!-- The most used button gets the middle place and the tag colour -->
+    <a href="{{ url_for('verify') }}" class="scan-tab {{ 'active' if request.endpoint in ['verify', 'manual_release', 'result'] }}">
+      {{ icon("scan") }}
+      Verify
+    </a>
+    <a href="{{ url_for('next_stop') }}" class="{{ 'active' if request.endpoint == 'next_stop' }}">
+      {{ icon("stop") }}
+      Next stop
+    </a>
+    <a href="{{ url_for('more') }}" class="{{ 'active' if request.endpoint in ['more', 'activity_log', 'print_tags', 'offline'] }}">
+      {{ icon("menu") }}
+      More
+    </a>
+  </nav>
+  {% endif %}
+  <script src="{{ url_for('static', filename='forms.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

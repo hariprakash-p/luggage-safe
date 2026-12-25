@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}More{% endblock %}
+
+{% block content %}
+<h1>More</h1>
+<p class="muted">Logged in as {{ g.staff.name }}</p>
+
+<nav class="menu" aria-label="More options">
+  <a href="{{ url_for('offline') }}">{{ icon("offline") }}
+    <span><strong>Offline mode</strong><small>Release bags without network</small></span>
+  </a>
+  <a href="{{ url_for('activity_log') }}">{{ icon("list") }}
+    <span><strong>Activity log</strong><small>Every tag, release and mismatch</small></span>
+  </a>
+  <a href="{{ url_for('print_tags') }}">{{ icon("print") }}
+    <span><strong>Print luggage tags</strong><small>QR tags LS-001 to LS-020</small></span>
+  </a>
+  <form method="post" action="{{ url_for('logout') }}">
+    <button>{{ icon("logout") }}
+      <span><strong>Log out</strong></span>
+    </button>
+  </form>
+</nav>
+
+<h2>Demo</h2>
+<section class="card">
+  <p class="reset-text">Reset brings back the 5 sample bags. All other bags, photos and log entries are deleted, and passengers get new links and codes.</p>
+  <form method="post" action="{{ url_for('reset_demo') }}"
+        onsubmit="return confirm('Delete everything and start the demo again?')">
+    <button class="main-button danger">{{ icon("reset") }}Reset demo</button>
+  </form>
+</section>
+{% endblock %}

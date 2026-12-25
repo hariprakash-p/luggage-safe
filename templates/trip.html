@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Trip{% endblock %}
+
+{% block content %}
+<!-- Like the board on the front of the bus -->
+<section class="board">
+  <p class="icon-line">{{ icon("bus") }}{{ trip.operator }}</p>
+  <h1 class="route">
+    {% for place in trip.route.split(" to ") %}<span>{{ place }}</span>{{ ' to ' if not loop.last }}{% endfor %}
+  </h1>
+  <p class="board-row"><span>{{ trip.bus_number }}</span><span class="icon-line">{{ icon("calendar") }}{{ trip.trip_date|nice_date }}</span></p>
+  <div class="blocks" aria-hidden="true">
+    {% for number in range(total_count) %}<i class="{{ 'on' if number < released_count }}"></i>{% endfor %}
+  </div>
+  <p class="icon-line">{{ icon("bag") }}{{ released_count }} of {{ total_count }} bags handed over</p>
+</section>
+
+<!-- The first stop that still has bags is the next job, so it is the biggest -->
+{% set next = stops|selectattr("bags_left")|first %}
+{% if total_count and not next %}
+<p class="message good">All bags on this trip are released.</p>
+{% endif %}
+<h2>Bags to unload</h2>
+<ol class="stops">
+  {% for stop in stops %}
+  <li class="{{ 'next' if next and stop.id == next.id else ('done' if stop.bags_total and not stop.bags_left) }}">
+    <a href="{{ url_for('next_stop', stop=stop.id) }}">
+      <span>
+        <strong>{{ stop.name }}</strong>
+        {% if next and stop.id == next.id %}<small>Unload here next</small>
+        {% elif stop.bags_total and not stop.bags_left %}<small>All handed over</small>{% endif %}
+      </span>
+      <span class="count">{{ icon("bag") }}{{ stop.bags_left }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+
+<h2>{{ passengers|length }} passengers</h2>
+<label class="search">
+  {{ icon("search") }}
+  <input id="search" type="search" placeholder="Find by name, seat or PNR" aria-label="Search passengers" autocomplete="off">
+</label>
+<ul class="passengers">
+  {% for person in passengers %}
+  <li data-search="{{ person.seat }} {{ person.name }} {{ person.pnr }}">
+    <span class="seat">{{ person.seat }}</span>
+    <div>
+      <strong>{{ person.name }}</strong>
+      <small class="icon-line">{{ icon("stop") }}{{ person.stop_name }}</small>
+      <small>PNR {{ person.pnr }}</small>
+      {% if bags_by_passenger.get(person.id) %}
+      <div class="tags">
+        {% for bag in bags_by_passenger[person.id] %}
+        <a href="{{ url_for('bag_page', bag_id=bag.id) }}" class="chip {{ 'released' if bag.status == 'released' }}">{{ '✓ ' if bag.status == 'released' }}{{ bag.tag_number }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <a class="small-button" href="{{ url_for('tag_bag', passenger=person.id) }}" aria-label="Add a bag for {{ person.name }}">{{ icon("plus") }}Bag</a>
+  </li>
+  {% endfor %}
+</ul>
+<p id="no-match" hidden>No passenger found.</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='trip.js') }}"></script>
+{% endblock %}

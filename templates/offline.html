@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Offline mode{% endblock %}
+
+{% block content %}
+<div id="top-part">
+<h1>Offline mode</h1>
+<p class="muted">Download before the bus leaves. Then this page works without network.</p>
+
+<section class="card">
+  <p id="status" class="status" role="status">Loading...</p>
+  <small id="trip-info"></small>
+  <button class="main-button" id="download-button">{{ icon("download") }}<span id="download-text">Download trip</span></button>
+  <button class="main-button light" id="sync-button" hidden>{{ icon("reset") }}Sync now</button>
+</section>
+</div>
+<p id="message" class="message" role="alert" hidden></p>
+
+<div id="work" hidden>
+  <!-- VIEW 1: choose a bag -->
+  <section id="view-list">
+    <nav class="stop-picker" id="stop-picker" aria-label="Stops"></nav>
+    <h2 id="list-title"></h2>
+    <div id="bag-list"></div>
+
+    <form id="tag-form">
+      <p class="or">or find a bag by its tag</p>
+      <div class="field-box">
+        <div class="field">
+          <span><label for="tag"><small>{{ icon("tag") }}Tag number</small></label>
+            <input id="tag" placeholder="LS-001" autocapitalize="characters" autocomplete="off" required></span>
+          <button type="button" class="small-button" data-scan-into="tag" data-submit>{{ icon("scan") }}Scan</button>
+        </div>
+      </div>
+      <button class="main-button light">{{ icon("search") }}Find bag</button>
+    </form>
+    <button type="button" class="main-button danger clear-button" id="clear-button">Clear trip from this phone</button>
+  </section>
+
+  <!-- VIEW 2: check the passenger's QR -->
+  <section id="view-check" hidden>
+    <div class="tag unload">
+      <img id="check-photo" alt="Photo of the bag">
+      <div><strong id="check-tag"></strong><small id="check-seat"></small>
+        <button type="button" class="small-button" data-go="view-list">Change bag</button></div>
+    </div>
+    <form id="qr-form" class="half">
+      <h2>Now the passenger's half</h2>
+      <input type="hidden" id="qr-code">
+      <button type="button" class="main-button" data-scan-into="qr-code" data-submit>{{ icon("qr") }}Scan passenger QR</button>
+    </form>
+    <p class="or">OTPs cannot be checked without network.<br>
+      <button type="button" class="link-button" data-go="view-manual">Passenger has no QR?</button></p>
+  </section>
+
+  <!-- VIEW 3: release without a QR -->
+  <section id="view-manual" hidden>
+    <h2>Manual release: <span id="manual-tag"></span></h2>
+    <p class="muted">This phone cannot check the mobile number. It is checked at the next sync, so look at the photo ID carefully.</p>
+    <div class="card booked">
+      <small>Booked by</small>
+      <strong id="manual-owner"></strong>
+      <small id="manual-seat"></small>
+      <p>Compare this name with the photo ID. A small spelling difference or initials are fine. If it is a different person, do not release.</p>
+    </div>
+    <form id="manual-form">
+      <div class="field-box">
+        <label class="field"><span><small>Ask: which mobile number was used for booking?</small>
+          <input id="manual-mobile" type="tel" maxlength="16" autocomplete="off" required></span></label>
+        <label class="field"><span><small>Reason</small>
+          <input id="manual-reason" maxlength="150" placeholder="Phone battery is dead" autocomplete="off" required></span></label>
+        <label class="field"><input id="manual-id" type="checkbox" required>
+          <span>I checked the photo ID. It is the same person.</span></label>
+      </div>
+      <button class="main-button">{{ icon("check") }}Release bag</button>
+    </form>
+    <button type="button" class="main-button light" data-go="view-check">Go back</button>
+  </section>
+
+  <!-- VIEW 4: the big coloured answer -->
+  <section id="view-result" hidden>
+    <div id="result-box" class="result" role="alert">
+      <div class="result-sign" id="result-sign" aria-hidden="true"></div>
+      <h1 id="result-title"></h1>
+      <p id="result-text"></p>
+      <strong class="result-tag" id="result-tag"></strong>
+    </div>
+    <button type="button" class="main-button" data-go="view-list">Next bag{{ icon("next") }}</button>
+  </section>
+
+  <!-- offline.js copies this icon onto the buttons it makes -->
+  <template id="scan-icon">{{ icon("scan") }}</template>
+  <div id="scanner"></div>
+  <p id="scan-message" class="hint" role="status"></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/html5-qrcode.min.js') }}"></script>
+<script src="{{ url_for('static', filename='feedback.js') }}"></script>
+<script src="{{ url_for('static', filename='scan.js') }}"></script>
+<script src="{{ url_for('static', filename='offline.js') }}"></script>
+{% endblock %}

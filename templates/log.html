@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Activity log{% endblock %}
+
+{% block content %}
+<h1>Activity log</h1>
+<p class="muted">Newest first.</p>
+
+<nav class="filters" aria-label="Show">
+  <a href="{{ url_for('activity_log') }}" class="{{ 'active' if not chosen }}">All</a>
+  {% for action, label in labels.items() %}
+  <a href="{{ url_for('activity_log', show=action) }}" class="{{ 'active' if chosen == action }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if entries %}
+<ul class="log">
+  {% for entry in entries %}
+  <li>
+    <div class="log-top">
+      <strong>{{ entry.tag_number }}</strong>
+      <span>Seat {{ entry.seat }}</span>
+      <span class="action {{ entry.action }}">{{ icon({"TAG": "tag", "RELEASE": "check", "MISMATCH": "cross", "MANUAL_RELEASE": "write"}[entry.action]) }}{{ labels[entry.action] }}</span>
+    </div>
+    {% if entry.details %}<p>{{ entry.details }}</p>{% endif %}
+    <small>{{ entry.created_at|nice_time }}, {{ entry.staff_name }}</small>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="card">Nothing here yet.</p>
+{% endif %}
+{% endblock %}

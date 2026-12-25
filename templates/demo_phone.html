@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Passenger's phone (demo){% endblock %}
+
+{% block head %}
+  {% if person %}<!-- Look for new messages every 5 seconds -->
+  <meta http-equiv="refresh" content="5">{% endif %}
+  <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+{% if person %}
+<a class="back" href="{{ url_for('demo_phone') }}">{{ icon("back") }}All passengers</a>
+{% else %}
+<a class="back" href="{{ url_for('login') }}">{{ icon("back") }}Staff login</a>
+{% endif %}
+<p class="message warn">Demo only. This page stands in for the passenger's own phone. Real staff would never see it.</p>
+
+{% if not person %}
+<h1>Whose phone is this?</h1>
+<p class="muted">Choose a passenger to see their messages.</p>
+<nav class="menu" aria-label="Passengers">
+  {% for passenger in passengers %}
+  <a href="{{ url_for('demo_phone', passenger_id=passenger.id) }}">
+    <span class="seat">{{ passenger.seat }}</span>
+    <span><strong>{{ passenger.name }}</strong></span>
+  </a>
+  {% endfor %}
+</nav>
+
+{% else %}
+<h1>Messages</h1>
+<p class="muted">{{ person.name }}'s phone</p>
+{% for bag in bags %}
+<div class="sms">
+  <small class="icon-line">{{ icon("message") }}Luggage Safe, {{ bag.tagged_at|nice_time }}</small>
+  <p>Your bag {{ bag.tag_number }} is loaded on {{ person.bus_number }}. Show your code at {{ person.stop_name }} to collect it. Keep this link private:
+    <a href="{{ link }}">{{ link }}</a></p>
+</div>
+{% else %}
+<p class="card">No messages yet. An SMS arrives here when staff tag a bag.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

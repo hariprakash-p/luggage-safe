@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Luggage tags{% endblock %}
+
+{% block content %}
+<div class="screen-only">
+  <h1>Luggage tags</h1>
+  <p class="muted">Two A4 pages, 10 tags each. Cut along the dashed lines and punch the circle.</p>
+  <button class="main-button" onclick="window.print()">{{ icon("print") }}Print tags</button>
+</div>
+
+<div class="tag-sheet">
+  {% for tag in tags %}
+  <div class="print-tag">
+    <i class="hole"></i>
+    <img src="{{ tag.qr_image }}" alt="QR code for {{ tag.number }}">
+    <div>
+      <span>Luggage Safe</span>
+      <strong>{{ tag.number }}</strong>
+      <small>Bus staff: scan this tag</small>
+      <small>Student concept demo</small>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

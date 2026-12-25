@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block result_kind %}{{ kind }}{% endblock %}
+
+{% block content %}
+<section class="result {{ kind }}" role="alert">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    {% if kind == 'match' %}<path d="m4 12.500 5 5L20 6.500"/>
+    {% elif kind == 'mismatch' %}<path d="M6 6l12 12M18 6 6 18"/>
+    {% else %}<path d="M12 4v10M12 19h.01"/>{% endif %}
+  </svg>
+  <h1>{{ title }}</h1>
+  <p>{{ text }}</p>
+  <div class="result-row">
+    {% if kind == 'match' and bag.photo %}<img src="{{ url_for('staff_photo', bag_id=bag.id) }}" alt="Bag {{ bag.tag_number }}">{% endif %}
+    <div>
+      <strong class="result-tag">{{ bag.tag_number }}</strong>
+      {% if kind == 'match' %}{{ bag.name }}, seat {{ bag.seat }}{% endif %}
+    </div>
+  </div>
+</section>
+
+{% if bag.status == 'loaded' %}
+<a class="main-button" href="{{ url_for('verify', tag=bag.tag_number) }}">{{ icon("reset") }}Try this bag again</a>
+<a class="main-button light" href="{{ url_for('verify') }}">{{ icon("bag") }}Check a different bag</a>
+{% else %}
+<a class="main-button" href="{{ url_for('verify') }}">Next bag{{ icon("next") }}</a>
+<a class="main-button light" href="{{ url_for('next_stop', stop=bag.stop_id) }}">{{ icon("stop") }}Back to {{ bag.stop_name }}</a>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='feedback.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Verify and release{% endblock %}
+
+{% block content %}
+
+{% if not bag %}
+<!-- STEP 1: which bag is it? -->
+<h1>Which bag?</h1>
+<p class="muted">Scan the tag on the bag you are holding.</p>
+<form method="get">
+  <button type="button" class="main-button" data-scan-into="tag" data-submit>{{ icon("scan") }}Scan bag tag</button>
+  <div id="scanner"></div>
+  <p id="scan-message" class="hint" role="status"></p>
+  <p class="or">or type the tag number</p>
+  <div class="field-box">
+    <label class="field">
+      <span><small>{{ icon("tag") }}Tag number</small>
+        <input id="tag" name="tag" value="{{ tag_number }}" placeholder="LS-001"
+               autocapitalize="characters" autocomplete="off" required></span>
+    </label>
+  </div>
+  <button class="main-button light">{{ icon("search") }}Find bag</button>
+</form>
+
+{% else %}
+<!-- STEP 2: the bag is one half of the tag, the passenger's code is the other -->
+<section class="tag unload">
+  {% if bag.photo %}
+  <img src="{{ url_for('staff_photo', bag_id=bag.id) }}" alt="Bag {{ bag.tag_number }}">
+  {% endif %}
+  <div>
+    <h1>{{ bag.tag_number }}</h1>
+    <small class="icon-line">{{ icon("stop") }}{{ bag.stop_name }}</small>
+    <a class="small-button" href="{{ url_for('verify') }}">Change bag</a>
+  </div>
+</section>
+
+<form class="half" method="post" action="{{ url_for('verify') }}">
+  <h2>Now the passenger's half</h2>
+  <input type="hidden" name="tag_number" value="{{ bag.tag_number }}">
+  <button type="button" class="main-button" data-scan-into="code" data-submit>{{ icon("qr") }}Scan passenger QR</button>
+  <div id="scanner"></div>
+  <p id="scan-message" class="hint" role="status"></p>
+
+  <p class="or">or type their OTP</p>
+  <div class="field-box">
+    <label class="field">
+      <span><small>{{ icon("lock") }}6-digit OTP</small>
+        <input id="code" class="code-input" name="code" inputmode="numeric" autocomplete="off" required></span>
+    </label>
+  </div>
+  {% if attempts_left == 0 %}
+  <p class="hint">OTP is locked for this bag. Scan the QR or release manually.</p>
+  {% elif attempts_left < max_attempts %}
+  <p class="hint">{{ attempts_left }} OTP {{ 'try' if attempts_left == 1 else 'tries' }} left for this bag.</p>
+  {% endif %}
+  <button class="main-button light">{{ icon("check") }}Check OTP</button>
+</form>
+<p class="or"><a class="icon-link" href="{{ url_for('manual_release', bag_id=bag.id) }}">{{ icon("phone") }}Passenger's phone is dead?</a></p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/html5-qrcode.min.js') }}"></script>
+<script src="{{ url_for('static', filename='feedback.js') }}"></script>
+<script src="{{ url_for('static', filename='scan.js') }}"></script>
+{% endblock %}

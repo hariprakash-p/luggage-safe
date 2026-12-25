@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Next stop{% endblock %}
+
+{% block content %}
+<h1>Next stop</h1>
+<p class="muted">Choose the stop the bus is reaching.</p>
+
+<nav class="stop-picker" aria-label="Stops">
+  {% for stop in stops %}
+  <a href="{{ url_for('next_stop', stop=stop.id) }}" class="{{ 'active' if stop.id == chosen.id }}"
+     {{ 'aria-current=true' if stop.id == chosen.id }}>{{ stop.name }}</a>
+  {% endfor %}
+</nav>
+
+<h2>
+  {% if bags %}{{ bags|length }} {{ 'bag' if bags|length == 1 else 'bags' }} to unload here
+  {% else %}No bags to unload here{% endif %}
+</h2>
+{% if released_count %}<p class="muted">{{ released_count }} already released at this stop.</p>{% endif %}
+
+{% for bag in bags %}
+<section class="card unload">
+  {% if bag.photo %}
+  <img src="{{ url_for('staff_photo', bag_id=bag.id) }}" alt="Bag {{ bag.tag_number }}">
+  {% endif %}
+  <div>
+    <strong>{{ bag.tag_number }}</strong>
+    <small class="icon-line">{{ icon("person") }}{{ bag.name }}, seat {{ bag.seat }}</small>
+    <a class="small-button" href="{{ url_for('verify', tag=bag.tag_number) }}">{{ icon("scan") }}Verify</a>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}
