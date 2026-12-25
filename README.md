@@ -4,8 +4,8 @@ A verified luggage handover system for long-distance buses. Bus staff tag each
 bag and take a photo. The passenger gets a private link with the photo, a QR
 code and an OTP. The bag is released only when the code matches.
 
-Made by **Hariprakash P** and **Keerthi Krishnan V**, B.Tech Information Technology,
-VIT Vellore.
+Made by **Hariprakash P**, **Keerthi Krishnan V** and **Varnika Balakrishnan SB**,
+B.Tech Information Technology, VIT Vellore.
 
 Student concept demo. Not affiliated with redBus. All passenger and staff names and
 numbers in the app are made up.
